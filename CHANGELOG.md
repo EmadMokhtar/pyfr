@@ -8,6 +8,8 @@ this file on every release.
 Versions before v0.5.0 were never tagged: v0.5.0 is the first release, and
 the entries below it are the history that produced it.
 
+## v0.15.0 (2026-12-02)
+
 ## v0.14.17 (2026-11-17)
 
 ### Fix
