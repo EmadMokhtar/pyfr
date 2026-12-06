@@ -24,7 +24,7 @@ from opentelemetry import trace
 # failure. The SDK's deprecation message names this handler as the
 # replacement.
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
-from opentelemetry.sdk._logs import LoggerProvider
+from opentelemetry.sdk.logs import LoggerProvider
 from structlog.types import Processor
 
 from {{ cookiecutter.package_name }}.observability.redaction import (
