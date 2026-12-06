@@ -38,8 +38,13 @@ dependencies = [
     # instrumentation line version SEPARATELY and always will: 1.44 for the
     # first, 0.65b0 for the second. The `b` is upstream's, not a typo — the
     # instrumentation packages are permanently beta-versioned.
-    "opentelemetry-sdk>=1.44,<2",
-    "opentelemetry-exporter-otlp-proto-grpc>=1.44,<2",
+    # 1.46 is the floor because observability/ imports the public log
+    # modules (opentelemetry.logs, opentelemetry.sdk.logs and the
+    # exporter's log_exporter) that 1.46.0 added. The old underscore
+    # modules they replace warn on import from 1.46.0 on, which
+    # filterwarnings=["error"] turns into a test failure.
+    "opentelemetry-sdk>=1.46,<2",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.46,<2",
     "opentelemetry-instrumentation-fastapi>=0.65b0",
     "opentelemetry-instrumentation-sqlalchemy>=0.65b0",
     # Garbage collection, memory and thread counts for the runtime dashboard.
@@ -249,6 +254,16 @@ filterwarnings = [
     # alias at import time; nothing in our control until Starlette moves to
     # `anyio.from_thread.BlockingPortal` itself. Safe to drop once it does.
     "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning:starlette.testclient",
+    # opentelemetry-api 1.46.0 deprecated the opentelemetry._logs module,
+    # and it warns on import. Our own code imports opentelemetry.logs, but
+    # three dependencies still import the old module: the package and
+    # handler of opentelemetry-instrumentation-logging, the log_utils of
+    # opentelemetry-instrumentation, and fastapi.telemetry (at import time
+    # before FastAPI 0.165). Whichever of them is imported first triggers
+    # the warning. Nothing in our control until those packages move.
+    # Scoped to those modules only, so our own code importing the old
+    # module still fails. Safe to drop once they all move.
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning:(opentelemetry\\.instrumentation\\.(logging|log_utils)|fastapi\\.telemetry)",
 ]
 
 [tool.mutmut]
