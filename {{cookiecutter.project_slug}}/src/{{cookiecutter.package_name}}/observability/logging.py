@@ -8,12 +8,12 @@ and any failure occurring before other telemetry has started.
 
 from __future__ import annotations
 
+import json
 import logging
 import sys
 from collections.abc import Collection, Mapping, MutableMapping
 from typing import Any
 
-import orjson
 import structlog
 from opentelemetry import trace
 
@@ -72,8 +72,15 @@ class _OtlpLoggingHandler(LoggingHandler):
 
 
 def _json_dumps(obj: Any, default: Any = None, **_: Any) -> str:
-    """orjson returns bytes; structlog's renderer wants str."""
-    return orjson.dumps(obj, default=default).decode()
+    """Render one record as one compact JSON line.
+
+    The standard library, not orjson: every orjson release up to 3.13.0
+    has open heap-overflow advisories in `dumps()` with no fixed version
+    (PYSEC-2026-4404, PYSEC-2026-4406). The separators and
+    `ensure_ascii=False` keep the line exactly as orjson wrote it: no
+    padding, and non-ASCII text as UTF-8 rather than \\u escapes.
+    """
+    return json.dumps(obj, default=default, separators=(",", ":"), ensure_ascii=False)
 
 
 def _bind_resource_attributes(

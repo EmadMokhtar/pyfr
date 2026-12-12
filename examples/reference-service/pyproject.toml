@@ -26,7 +26,6 @@ dependencies = [
     # constraint, just an honest import.
     "pydantic-core>=2.23.2",
     "structlog>=24.4",
-    "orjson>=3.10",
     # Capped below 2.1 on purpose. opentelemetry-instrumentation-sqlalchemy
     # declares `sqlalchemy<2.1.0` (still true in 0.66b1). Against SQLAlchemy
     # 2.1 it logs a DependencyConflict and attaches nothing, so no query
