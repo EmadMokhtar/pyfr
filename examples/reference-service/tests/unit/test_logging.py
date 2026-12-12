@@ -29,6 +29,24 @@ def test_structlog_call_renders_json_to_stdout(
     assert "timestamp" in payload
 
 
+def test_a_json_line_is_compact_and_keeps_non_ascii_text(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """One line per record, no padding after separators, UTF-8 not escaped.
+
+    Log shippers bill by the byte and people search for the text they
+    typed, so "café" must stay "café" and not become "caf\\u00e9".
+    """
+    configure_logging(environment="production", level="info", levels={})
+
+    structlog.get_logger().info("order.placed", customer="café")
+
+    line = capsys.readouterr().out.strip()
+    assert '"customer":"café"' in line
+    assert ", " not in line
+    assert ": " not in line
+
+
 def test_records_carry_the_three_static_resource_attributes(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
