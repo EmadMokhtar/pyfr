@@ -9,7 +9,7 @@
 # tests/unit/test_compose_images.py fails while they differ, and
 # Dependabot ignores minor bumps of `python` because it can move only the
 # runtime's tag (.github/dependabot.yml).
-FROM ghcr.io/astral-sh/uv:0.13-python3.14-trixie-slim AS builder
+FROM ghcr.io/astral-sh/uv:0.14-python3.14-trixie-slim AS builder
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
